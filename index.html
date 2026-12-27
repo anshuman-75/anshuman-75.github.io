@@ -31,6 +31,7 @@ a{color:inherit;text-underline-offset:.2em}
 /* first screen */
 .hero{background:var(--red);color:#fff;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto 1fr auto;min-height:min(100svh,900px)}
 nav{grid-column:1;padding:14px 18px 0 max(5vw,18px);display:flex;flex-wrap:wrap;gap:0 22px}
+nav .brand,#menu{display:none}#links{display:flex;flex-wrap:wrap;gap:0 22px}
 nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:600}
 nav a:hover{text-decoration:underline}
 .who{grid-column:1;padding:clamp(18px,3vw,40px) 28px 24px max(5vw,18px);align-self:center}
@@ -143,8 +144,15 @@ dialog .scroll{overflow:auto;margin-top:12px}dialog img{display:block;width:900p
 .swipe{display:none}
 @media(max-width:860px){
  html{scroll-padding-top:60px}
- nav{position:fixed;inset:0 0 auto;z-index:5;background:var(--red);padding:2px max(5vw,18px);gap:0 clamp(14px,4.5vw,26px);flex-wrap:nowrap;border-bottom:2px solid var(--deep)}
- .hero{display:flex;flex-direction:column;padding-top:50px}
+ nav{position:fixed;inset:0 0 auto;z-index:5;background:var(--red);padding:4px max(5vw,18px);gap:0 12px;flex-wrap:nowrap;align-items:center;justify-content:space-between;border-bottom:2px solid var(--deep)}
+ nav .brand{display:inline-flex;font:400 15px/1.2 var(--show);visibility:hidden}nav.past .brand{visibility:visible}nav .brand:hover{text-decoration:none}
+ #menu{display:inline-flex;align-items:center;gap:10px;margin-left:auto;background:var(--deep)}
+ #menu[aria-expanded=true]{background:var(--light);color:var(--ink)}
+ #links{display:none;position:absolute;inset:100% 0 auto;background:var(--deep);max-height:calc(100dvh - 54px);overflow-y:auto}
+ #menu[aria-expanded=true]+#links{display:block}
+ #links a{display:flex;min-height:60px;padding:0 max(5vw,18px);font:400 22px/1.2 var(--show);border-top:1px solid #ffb5a433}
+ #links a:hover,#links a:active{background:var(--red);text-decoration:none}
+ .hero{display:flex;flex-direction:column;padding-top:54px}
  /* the door wall, then its buttons, then the answer: one view, so a tap shows its result */
  .wall,.hunt{display:contents}
  .hunt h2{order:1;padding:0 max(5vw,18px) 14px}
@@ -182,15 +190,19 @@ dialog .scroll{overflow:auto;margin-top:12px}dialog img{display:block;width:900p
  .creds svg{margin-bottom:12px}
  .keys li{grid-template-columns:auto minmax(0,1fr);padding:11px 14px}.keys b{font-size:16px}.keys span{text-align:right;font-size:15px;line-height:1.3}
 }
-@media(max-width:350px){nav{gap:0 12px}nav a,.steps button{font-size:15px}}
+@media(max-width:350px){nav .brand{font-size:13px}.steps button{font-size:15px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}svg *{animation:none!important}}
 </style>
 </head>
 <body>
 <a class="skip" href="#lab">Skip to projects</a>
 
-<header class="hero">
-  <nav aria-label="Main"><a href="#lab">Projects</a><a href="#work">Experience</a><a href="#skills">Skills</a><a href="#contact">Contact</a></nav>
+<header class="hero" id="top">
+  <nav aria-label="Main">
+    <a class="brand" href="#top" tabindex="-1" aria-hidden="true">Anshuman Pratap Singh</a>
+    <button id="menu" aria-expanded="false" aria-controls="links"><span>Menu</span><svg viewBox="0 0 20 16" width="20" height="16" aria-hidden="true"><path d="M0 2h20M0 8h20M0 14h20" stroke="currentColor" stroke-width="2.6"/></svg></button>
+    <div id="links"><a href="#lab">Projects</a><a href="#work">Experience</a><a href="#skills">Skills</a><a href="#contact">Contact</a></div>
+  </nav>
   <div class="who">
     <h1>Anshuman Pratap Singh</h1>
     <p>I'm a test engineer moving into security operations. I've spent nearly two years finding what breaks in investment banking software. Now I'm looking for a SOC Analyst L1 role.</p>
@@ -593,6 +605,14 @@ function end(){
 }
 const ro=new ResizeObserver(()=>{build();go(step);end()});ro.observe(cv);ro.observe(lc);
 document.fonts?.ready.then(()=>{ask();end()});
+
+/* phone menu */
+const mb=$('menu'),nv=mb.parentNode,shutMenu=()=>{mb.setAttribute('aria-expanded',false);mb.firstChild.textContent='Menu'};
+mb.addEventListener('click',()=>{const o=mb.getAttribute('aria-expanded')==='true';if(o)return shutMenu();mb.setAttribute('aria-expanded',true);mb.firstChild.textContent='Close'});
+$('links').addEventListener('click',shutMenu);
+document.addEventListener('click',e=>{if(!nv.contains(e.target))shutMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mb.getAttribute('aria-expanded')==='true'){shutMenu();mb.focus()}});
+const no=new IntersectionObserver(e=>nv.classList.toggle('past',!e[0].isIntersecting),{rootMargin:'-54px 0px 0px'});no.observe(document.querySelector('h1'));
 
 /* swipe row on phones */
 const fl=$('flow'),side=d=>fl.scrollBy({left:d*(fl.children[1].offsetLeft-fl.children[0].offsetLeft),behavior:still?'auto':'smooth'}),ends=()=>{$('prev').disabled=fl.scrollLeft<8;$('next').disabled=fl.scrollLeft>fl.scrollWidth-fl.clientWidth-8};
